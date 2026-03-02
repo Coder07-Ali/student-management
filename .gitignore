@@ -1,0 +1,4 @@
+# Windows pe:
+echo node_modules > .gitignore
+echo .env >> .gitignore
+echo package-lock.json >> .gitignore

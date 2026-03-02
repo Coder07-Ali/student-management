@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Student Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-800 text-white p-4 flex justify-between items-center no-print">
+        <h1 class="text-xl font-bold">🎓 Smart School</h1>
+        <button onclick="logout()" class="bg-red-500 px-3 py-1 rounded text-sm">Logout</button>
+    </nav>
+
+    <div class="container mx-auto p-4">
+        
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-4 mb-6 no-print">
+            <div class="bg-white p-4 rounded shadow text-center">
+                <h3 class="text-gray-500">Total Students</h3>
+                <p class="text-2xl font-bold" id="totalStudents">0</p>
+            </div>
+            <div class="bg-white p-4 rounded shadow text-center">
+                <h3 class="text-gray-500">Total Subjects</h3>
+                <p class="text-2xl font-bold">5</p>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mb-4 flex gap-4 no-print">
+            <button onclick="showAddModal()" class="bg-green-600 text-white px-4 py-2 rounded">+ Add Student</button>
+            <input type="text" id="search" onkeyup="searchStudents()" placeholder="Search by name..." class="border p-2 rounded w-64">
+        </div>
+
+        <!-- Student Table -->
+        <div class="bg-white rounded shadow overflow-hidden">
+            <table class="min-w-full">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="p-3 text-left">Roll No</th>
+                        <th class="p-3 text-left">Name</th>
+                        <th class="p-3 text-left">Class</th>
+                        <th class="p-3 text-left">Section</th>
+                        <th class="p-3 text-left">Contact</th>
+                        <th class="p-3 text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTable">
+                    <!-- Students will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add/Edit Student Modal -->
+    <div id="studentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+        <div class="bg-white p-6 rounded w-96">
+            <h3 class="text-xl font-bold mb-4" id="modalTitle">Add Student</h3>
+            <input type="hidden" id="studentId">
+            <input type="text" id="sName" placeholder="Full Name" class="w-full border p-2 mb-2 rounded">
+            <input type="text" id="sRoll" placeholder="Roll Number" class="w-full border p-2 mb-2 rounded">
+            <input type="text" id="sClass" placeholder="Class (e.g., 10)" class="w-full border p-2 mb-2 rounded">
+            <input type="text" id="sSection" placeholder="Section (e.g., A)" class="w-full border p-2 mb-2 rounded">
+            <input type="text" id="sContact" placeholder="Contact Number" class="w-full border p-2 mb-4 rounded">
+            <div class="flex gap-2">
+                <button onclick="saveStudent()" class="bg-blue-600 text-white px-4 py-2 rounded w-full">Save</button>
+                <button onclick="closeModal()" class="bg-gray-500 text-white px-4 py-2 rounded w-full">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marks Entry Modal -->
+    <div id="marksModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+        <div class="bg-white p-6 rounded w-[500px]">
+            <h3 class="text-xl font-bold mb-4">Enter Marks</h3>
+            <input type="hidden" id="marksStudentId">
+            <div class="mb-2">
+                <label class="block text-sm font-medium">English</label>
+                <input type="number" id="mEnglish" class="w-full border p-2 rounded" max="100">
+            </div>
+            <div class="mb-2">
+                <label class="block text-sm font-medium">Math</label>
+                <input type="number" id="mMath" class="w-full border p-2 rounded" max="100">
+            </div>
+            <div class="mb-2">
+                <label class="block text-sm font-medium">Science</label>
+                <input type="number" id="mScience" class="w-full border p-2 rounded" max="100">
+            </div>
+            <div class="mb-2">
+                <label class="block text-sm font-medium">History</label>
+                <input type="number" id="mHistory" class="w-full border p-2 rounded" max="100">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium">Geography</label>
+                <input type="number" id="mGeography" class="w-full border p-2 rounded" max="100">
+            </div>
+            <div class="flex gap-2">
+                <button onclick="saveMarks()" class="bg-green-600 text-white px-4 py-2 rounded w-full">Save Marks</button>
+                <button onclick="closeMarksModal()" class="bg-gray-500 text-white px-4 py-2 rounded w-full">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result View (Printable) -->
+    <div id="resultView" class="hidden fixed inset-0 bg-white overflow-auto">
+        <div class="max-w-2xl mx-auto p-8 border shadow-lg m-8" id="printArea">
+            <div class="text-center border-b pb-4 mb-4">
+                <h1 class="text-3xl font-bold text-blue-800">Smart School</h1>
+                <p class="text-gray-600">Annual Examination Result</p>
+            </div>
+            
+            <div class="mb-6">
+                <p><strong>Name:</strong> <span id="rName"></span></p>
+                <p><strong>Roll No:</strong> <span id="rRoll"></span></p>
+                <p><strong>Class:</strong> <span id="rClass"></span></p>
+            </div>
+
+            <table class="w-full mb-6 border">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="border p-2 text-left">Subject</th>
+                        <th class="border p-2 text-center">Marks</th>
+                    </tr>
+                </thead>
+                <tbody id="rMarksTable"></tbody>
+            </table>
+
+            <div class="flex justify-between text-xl font-bold mb-6">
+                <span>Total: <span id="rTotal"></span>/500</span>
+                <span>Percentage: <span id="rPercent"></span>%</span>
+                <span>Grade: <span id="rGrade" class="text-green-600"></span></span>
+            </div>
+
+            <div class="text-center no-print">
+                <button onclick="window.print()" class="bg-blue-600 text-white px-6 py-2 rounded mr-2">Print</button>
+                <button onclick="closeResult()" class="bg-gray-500 text-white px-6 py-2 rounded">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        // Load students on page load
+        window.onload = loadStudents;
+
+        async function loadStudents() {
+            const res = await fetch(`${API_URL}/students`);
+            const students = await res.json();
+            const tbody = document.getElementById('studentTable');
+            tbody.innerHTML = '';
+            
+            // Dashboard Stats
+            document.getElementById('totalStudents').innerText = students.length;
+
+            students.forEach(s => {
+                tbody.innerHTML += `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-3">${s.roll_no}</td>
+                        <td class="p-3 font-medium">${s.name}</td>
+                        <td class="p-3">${s.class}</td>
+                        <td class="p-3">${s.section}</td>
+                        <td class="p-3">${s.contact}</td>
+                        <td class="p-3 text-center space-x-2">
+                            <button onclick="openMarksModal(${s.id})" class="bg-yellow-500 text-white px-2 py-1 rounded text-sm">Marks</button>
+                            <button onclick="viewResult(${s.id})" class="bg-purple-500 text-white px-2 py-1 rounded text-sm">Result</button>
+                            <button onclick="editStudent(${s.id}, '${s.name}', '${s.roll_no}', '${s.class}', '${s.section}', '${s.contact}')" class="bg-blue-500 text-white px-2 py-1 rounded text-sm">Edit</button>
+                            <button onclick="deleteStudent(${s.id})" class="bg-red-500 text-white px-2 py-1 rounded text-sm">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function searchStudents() {
+            const query = document.getElementById('search').value.toLowerCase();
+            const rows = document.querySelectorAll('#studentTable tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        // Student Modal Functions
+        function showAddModal() {
+            document.getElementById('modalTitle').innerText = 'Add Student';
+            document.getElementById('studentId').value = '';
+            document.getElementById('sName').value = '';
+            document.getElementById('sRoll').value = '';
+            document.getElementById('sClass').value = '';
+            document.getElementById('sSection').value = '';
+            document.getElementById('sContact').value = '';
+            document.getElementById('studentModal').classList.remove('hidden');
+        }
+
+        function editStudent(id, name, roll, cls, sec, contact) {
+            document.getElementById('modalTitle').innerText = 'Edit Student';
+            document.getElementById('studentId').value = id;
+            document.getElementById('sName').value = name;
+            document.getElementById('sRoll').value = roll;
+            document.getElementById('sClass').value = cls;
+            document.getElementById('sSection').value = sec;
+            document.getElementById('sContact').value = contact;
+            document.getElementById('studentModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('studentModal').classList.add('hidden');
+        }
+
+        async function saveStudent() {
+            const id = document.getElementById('studentId').value;
+            const data = {
+                name: document.getElementById('sName').value,
+                roll_no: document.getElementById('sRoll').value,
+                class: document.getElementById('sClass').value,
+                section: document.getElementById('sSection').value,
+                contact: document.getElementById('sContact').value
+            };
+
+            if(id) {
+                // Edit - need update endpoint (simplified here, can use same POST with ID check)
+                alert('Edit functionality - use PUT in production');
+            } else {
+                await fetch(`${API_URL}/students`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+            }
+            closeModal();
+            loadStudents();
+        }
+
+        async function deleteStudent(id) {
+            if(confirm('Are you sure you want to delete this student?')) {
+                await fetch(`${API_URL}/students/${id}`, { method: 'DELETE' });
+                loadStudents();
+            }
+        }
+
+        // Marks Functions
+        function openMarksModal(studentId) {
+            document.getElementById('marksStudentId').value = studentId;
+            document.getElementById('mEnglish').value = '';
+            document.getElementById('mMath').value = '';
+            document.getElementById('mScience').value = '';
+            document.getElementById('mHistory').value = '';
+            document.getElementById('mGeography').value = '';
+            document.getElementById('marksModal').classList.remove('hidden');
+        }
+
+        function closeMarksModal() {
+            document.getElementById('marksModal').classList.add('hidden');
+        }
+
+        async function saveMarks() {
+            const studentId = document.getElementById('marksStudentId').value;
+            const marksData = [
+                { subject: 'English', marks: parseInt(document.getElementById('mEnglish').value) || 0 },
+                { subject: 'Math', marks: parseInt(document.getElementById('mMath').value) || 0 },
+                { subject: 'Science', marks: parseInt(document.getElementById('mScience').value) || 0 },
+                { subject: 'History', marks: parseInt(document.getElementById('mHistory').value) || 0 },
+                { subject: 'Geography', marks: parseInt(document.getElementById('mGeography').value) || 0 }
+            ];
+
+            await fetch(`${API_URL}/marks`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ studentId, marksData })
+            });
+            alert('Marks saved successfully!');
+            closeMarksModal();
+        }
+
+        // Result View
+        async function viewResult(studentId) {
+            const res = await fetch(`${API_URL}/result/${studentId}`);
+            const data = await res.json();
+
+            document.getElementById('rName').innerText = data.student.name;
+            document.getElementById('rRoll').innerText = data.student.roll_no;
+            document.getElementById('rClass').innerText = `${data.student.class} - ${data.student.section}`;
+            
+            const tbody = document.getElementById('rMarksTable');
+            tbody.innerHTML = '';
+            data.marks.forEach(m => {
+                tbody.innerHTML += `
+                    <tr class="border-b">
+                        <td class="p-2">${m.subject}</td>
+                        <td class="p-2 text-center">${m.marks}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('rTotal').innerText = data.totalMarks;
+            document.getElementById('rPercent').innerText = data.percentage;
+            document.getElementById('rGrade').innerText = data.grade;
+            
+            document.getElementById('resultView').classList.remove('hidden');
+        }
+
+        function closeResult() {
+            document.getElementById('resultView').classList.add('hidden');
+        }
+
+        // Logout
+        async function logout() {
+            await fetch(`${API_URL}/logout`, { method: 'POST' });
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded shadow-md w-96">
+        <h2 class="text-2xl font-bold mb-4 text-center">School Admin</h2>
+        <input type="email" id="email" placeholder="Email" class="w-full p-2 border mb-3 rounded">
+        <input type="password" id="password" placeholder="Password" class="w-full p-2 border mb-4 rounded">
+        <button onclick="login()" class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Login</button>
+    </div>
+    <script>
+        async function login() {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            const res = await fetch('http://localhost:3000/api/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email, password: pass})
+            });
+            const data = await res.json();
+            if(res.ok) window.location.href = 'dashboard.html';
+            else alert(data.message);
+        }
+    </script>
+</body>
+</html>
