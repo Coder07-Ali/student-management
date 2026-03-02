@@ -1,0 +1,13 @@
+{
+  "name": "student-management",
+  "version": "1.0.0",
+  "description": "Student Management System",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "build": "echo 'No build needed'"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
